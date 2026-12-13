@@ -1,10 +1,14 @@
+import argparse
 from pathlib import Path
 import numpy as np,csv
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
-root=Path(__file__).resolve().parent
+parser = argparse.ArgumentParser(description="Render the grouped bars and synthetic observations")
+parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent)
+root = parser.parse_args().output_dir
+root.mkdir(parents=True, exist_ok=True)
 rng=np.random.default_rng(506)
 labels=['Baseline','Variant A','Variant B','Variant A+B','Variant C']
 groups=['Probe 1','Probe 2','Probe 3','Probe 4']
@@ -17,7 +21,7 @@ with (root/'Grouped-Bars-Synthetic.csv').open('w',newline='') as f:
  for (i,j,k),v in np.ndenumerate(obs):w.writerow([labels[i],groups[j],k+1,f'{v:.8f}'])
 mean=obs.mean(axis=2);sd=obs.std(axis=2,ddof=1)
 colors=['#AC3538','#E99748','#818498','#39498D']
-plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.1,'axes.linewidth':.7,'pdf.fonttype':42,'svg.fonttype':'none','axes.spines.top':False,'axes.spines.right':False,'xtick.major.size':3.0,'ytick.major.size':3.0})
+plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.1,'axes.linewidth':.7,'pdf.fonttype':42,'svg.fonttype':'none','svg.hashsalt':'grouped-bars-v1','axes.spines.top':False,'axes.spines.right':False,'xtick.major.size':3.0,'ytick.major.size':3.0})
 fig=plt.figure(figsize=(100/25.4,79/25.4))
 ax=fig.add_axes([.17,.245,.78,.59])
 xx=np.arange(len(labels)); offs=np.array([-.258,-.086,.086,.258])
@@ -28,4 +32,8 @@ ax.set_xticks(xx,labels,rotation=24,ha='right',rotation_mode='anchor',fontsize=7
 ax.axhline(1,lw=.6,ls=(0,(3,3)),color='#9CA2A6',zorder=0)
 ax.legend(handles=[Patch(facecolor=c,edgecolor='#28313A',label=n,linewidth=.35) for c,n in zip(colors,groups)],loc='lower center',bbox_to_anchor=(.5,1.04),frameon=False,ncol=4,handlelength=1.,columnspacing=.75,fontsize=6.7)
 fig.text(.033,.044,'Style study • synthetic observations • mean ± SD, n = 6',fontsize=6.9,color='#46525D')
-for ext in ['svg','pdf','png']:fig.savefig(root/f'Grouped-Bars-Ref14.{ext}',dpi=225)
+for ext in ('svg','pdf','png'):
+ metadata = {'Date': None} if ext == 'svg' else (
+     {'CreationDate': None, 'ModDate': None} if ext == 'pdf' else None)
+ fig.savefig(root/f'Grouped-Bars-Ref14.{ext}', dpi=225, metadata=metadata)
+plt.close(fig)

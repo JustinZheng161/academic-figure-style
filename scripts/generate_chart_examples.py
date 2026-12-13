@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import os
 os.environ.setdefault('MPLCONFIGDIR','/tmp/md-chart-config')
@@ -12,20 +13,23 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon, FancyArrowPatch
 from scipy.stats import gaussian_kde
 rng=np.random.default_rng(1422)
-root=Path(__file__).resolve().parent
+parser = argparse.ArgumentParser(description="Render eight synthetic academic chart examples")
+parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent)
+root = parser.parse_args().output_dir
+root.mkdir(parents=True, exist_ok=True)
 ink='#24272a'; muted='#6c7479'
 teal='#77c7b0'; pink='#df8abe'; purple='#9aa8d0'; orange='#f59e79'
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.2,'axes.labelcolor':ink,'axes.edgecolor':ink,
  'xtick.color':ink,'ytick.color':ink,'text.color':ink,'axes.spines.top':False,'axes.spines.right':False,
- 'axes.linewidth':.8,'pdf.fonttype':42,'svg.fonttype':'none','savefig.facecolor':'white'})
+ 'axes.linewidth':.8,'pdf.fonttype':42,'svg.fonttype':'none','svg.hashsalt':'chart-examples-v1','savefig.facecolor':'white'})
 div=LinearSegmentedColormap.from_list('side',['#3887ad','#a5cede','#f8f9f6','#f5b495','#c95742'])
 bdiv=LinearSegmentedColormap.from_list('dot',['#225894','#529bc0','#f7faf8','#ec967c','#8e1430'])
 mag=LinearSegmentedColormap.from_list('bins',['#fffdfb','#f6d1cc','#e97aa6','#a11278'])
 kmap=LinearSegmentedColormap.from_list('density',['#fbfcfe','#daeaf3','#93b5cc','#717fb2','#82378d'])
-def canvas(title,legend=True,area=(.20,.19,.74,.53)):
+def canvas(title, area=(.20,.19,.74,.53), note='Synthetic example'):
     f=plt.figure(figsize=(4.2,4.0)); f.text(.5,.947,title,ha='center',va='top',weight='bold',fontsize=11)
     ax=f.add_axes(area)
-    f.text(.5,.025,'Synthetic example · Reference 09 (private style study)',ha='center',color=muted,fontsize=6.1)
+    f.text(.5,.025,note,ha='center',color=muted,fontsize=7.0)
     return f,ax
 def bar(f,cmap,norm,ticks,lab,location=(.25,.80,.50,.035),formatter=None):
     cax=f.add_axes(location)
@@ -38,7 +42,10 @@ def csvdump(name,head,rows):
     with (root/(name+'.csv')).open('w',newline='') as out:
         w=csv.writer(out);w.writerow(head);w.writerows(rows)
 def save(f,name):
-    for ext in ('svg','pdf','png'): f.savefig(root/(name+'.'+ext),dpi=210)
+    for ext in ('svg','pdf','png'):
+        metadata = {'Date': None} if ext == 'svg' else (
+            {'CreationDate': None, 'ModDate': None} if ext == 'pdf' else None)
+        f.savefig(root/(name+'.'+ext), dpi=210, metadata=metadata)
     plt.close(f)
 def tiles(ax,a,cmap,norm):
     y,x=a.shape; ax.pcolormesh(np.arange(x+1)-.5,np.arange(y+1)-.5,a,cmap=cmap,norm=norm,edgecolors='white',linewidth=.45)
@@ -63,12 +70,14 @@ for t in [.2,.4,.6,.8]:
         q=np.zeros((2,3));q[:,index]=t;q[0,other[0]]=1-t;q[1,other[1]]=1-t
         ax.plot(*proj(q).T,color='#e1e3e3',lw=.48,zorder=0)
 l=[]
-for g,alpha,co in [('Class A',[2.5,4.2,2.2],teal),('Class B',[3.8,2.,3.3],pink),('Class C',[2.0,2.5,4.3],purple)]:
+for g,alpha,co,marker in [('Class A',[2.5,4.2,2.2],teal,'o'),
+                          ('Class B',[3.8,2.,3.3],pink,'s'),
+                          ('Class C',[2.0,2.5,4.3],purple,'^')]:
     p=rng.dirichlet(alpha,13);l.extend((g,*v) for v in p)
-    ax.scatter(*proj(p).T,c=co,s=29,label=g,ec='#475156',lw=.45,alpha=.94,zorder=3)
-for x,y,t in [(.5,.915,'Component 1'),(.04,-.050,'Component 2'),(.96,-.050,'Component 3')]:ax.text(x,y,t,ha='center',fontsize=8.4,weight='bold')
-ax.text(.5,-.119,'Within each point, proportions sum to 1',ha='center',color=muted,fontsize=7.1)
-ax.set(xlim=(-.13,1.13),ylim=(-.14,.96));ax.set_aspect('equal');ax.axis('off')
+    ax.scatter(*proj(p).T,c=co,s=29,marker=marker,label=g,ec='#475156',lw=.45,alpha=.94,zorder=3)
+for x,y,t in [(.5,.915,'Component 1'),(.04,-.062,'Component 2'),(.96,-.062,'Component 3')]:ax.text(x,y,t,ha='center',fontsize=8.4,weight='bold')
+ax.text(.5,-.133,'Within each point, proportions sum to 1',ha='center',color=muted,fontsize=7.1)
+ax.set(xlim=(-.13,1.13),ylim=(-.16,.96));ax.set_aspect('equal');ax.axis('off')
 ax.legend(loc='upper center',bbox_to_anchor=(.5,1.14),ncol=3,frameon=False,columnspacing=1.15,handletextpad=.25,fontsize=7.2)
 csvdump(name,['class','component_1_fraction','component_2_fraction','component_3_fraction'],l)
 save(f,name)
@@ -96,11 +105,11 @@ ax.set(xlim=(-.47,2.47),ylim=(5.6,-.6));ax.set_xticks(range(3),cohorts);ax.set_y
 for s in ax.spines.values():s.set_visible(False)
 ax.tick_params(length=0,pad=7)
 bar(f,bdiv,norm,[-.8,0,.5,1],'Effect',(.19,.803,.31,.030))
-sz=f.add_axes([.55,.759,.38,.1]);sz.set_xlim(0,3.4);sz.set_ylim(0,1);sz.axis('off')
-sz.text(-.1,.59,'Count',ha='left',va='center',weight='bold',fontsize=7.5)
+sz=f.add_axes([.55,.759,.38,.1]);sz.set_xlim(0,3.7);sz.set_ylim(0,1);sz.axis('off')
+sz.text(.02,.59,'Count',ha='left',va='center',weight='bold',fontsize=7.5)
 for k,n in enumerate([15,30,45]):
-    sz.scatter(.75+k*.91,.61,s=A(n),facecolors='white',edgecolors='#424b50',linewidths=.5)
-    sz.text(.75+k*.91,.02,str(n),ha='center',va='bottom',fontsize=6.5)
+    sz.scatter(1.18+k*.94,.61,s=A(n),facecolors='white',edgecolors='#424b50',linewidths=.5)
+    sz.text(1.18+k*.94,.02,str(n),ha='center',va='bottom',fontsize=6.5)
 csvdump(name,['pathway','cohort','unitless_effect','count'],[(p,c,effects[i,j],counts[i,j]) for i,p in enumerate(programmes) for j,c in enumerate(cohorts)])
 save(f,name)
 # 5. Signed bars with semantic colors and labels on both sides of zero.
@@ -118,17 +127,22 @@ save(f,name)
 spec=[((4.0,4.58),[[.54,-.14],[-.14,.52]],480),((5.1,3.78),[[.31,.03],[.03,.25]],300),((6.19,6.52),[[.46,-.05],[-.05,.40]],420)]
 cloud=np.concatenate([rng.multivariate_normal(m,c,n) for m,c,n in spec])
 xy=[(2,8),(2,8.7)]
-name='C06-Binned-Count-Heatmap';f,ax=canvas('Three regions in score space',area=(.18,.17,.76,.56))
+name='C06-Binned-Count-Heatmap'
 H,x,y=np.histogram2d(*cloud.T,bins=(30,30),range=xy); norm=Normalize(0,max(14,int(H.max())))
+f,ax=canvas('Three regions in score space', area=(.18,.17,.76,.56),
+            note=f'Synthetic example · 30 × 30 bins · {int(H.sum()):,}/{len(cloud):,} points shown')
 ax.pcolormesh(x,y,H.T,cmap=mag,norm=norm,shading='flat')
 ax.set(xlim=xy[0],ylim=xy[1],xlabel='Program A score',ylabel='Program B score',yticks=[2,4,6,8])
 bar(f,mag,norm,[0,4,8,12],'Count')
 csvdump(name,['program_a_score','program_b_score'],cloud);csvdump(name+'-Bins',['x_left','x_right','y_lower','y_upper','count'],[(x[i],x[i+1],y[j],y[j+1],int(H[i,j])) for i in range(30) for j in range(30)])
 save(f,name)
 # KDE: actual density with continuous calibrated legend, thin white isolines.
-name='C07-KDE-Contour-Density';f,ax=canvas('Smoothed density in score space',area=(.18,.17,.76,.56))
+name='C07-KDE-Contour-Density'
+bandwidth = .26
+f,ax=canvas('Smoothed density in score space', area=(.18,.17,.76,.56),
+            note=f'Synthetic example · Gaussian KDE · bandwidth factor {bandwidth:g} · n = {len(cloud):,}')
 kx=np.linspace(*xy[0],151); ky=np.linspace(*xy[1],151); gx,gy=np.meshgrid(kx,ky)
-density=gaussian_kde(cloud.T,bw_method=.26)(np.array([gx.ravel(),gy.ravel()])).reshape(gy.shape)
+density=gaussian_kde(cloud.T,bw_method=bandwidth)(np.array([gx.ravel(),gy.ravel()])).reshape(gy.shape)
 norm=Normalize(0,max(.12,float(density.max()))); levels=np.linspace(0,norm.vmax,17)
 ax.contourf(gx,gy,density,levels=levels,cmap=kmap,norm=norm)
 ax.contour(gx,gy,density,levels=levels[2:-1],colors=['white'],linewidths=.48,alpha=.92)
@@ -139,15 +153,17 @@ save(f,name)
 # 8. Raw points with a line only inside a series and arrows for ordering.
 name='C08-Group-Colored-Trajectories'; f,ax=canvas('Ordered trajectories by class',area=(.18,.17,.76,.56))
 l=[]
-for lab,col,nstart,span,decay in [('A',pink,12,16,.97),('B',purple,19,29,.98),('C',teal,21,43,1.07),('D',orange,22,23,1.19)]:
+trajectory_styles = [('A',pink,'o','-',12,16,.97),('B',purple,'s','--',19,29,.98),
+                     ('C',teal,'^','-.',21,43,1.07),('D',orange,'D',':',22,23,1.19)]
+for lab,col,marker,line,nstart,span,decay in trajectory_styles:
     for rep in range(2):
         tx=nstart+np.linspace(0,span+rep*2,8)+rng.normal(0,1.1,8)
         ty=107-decay*tx+(rep-.6)*3.2+rng.normal(0,2.4,8)
-        ax.plot(tx,ty,color=col,lw=1.03,alpha=.87)
-        ax.scatter(tx,ty,s=18,fc=col,ec='#4a5059',lw=.4,zorder=2)
-        ax.add_patch(FancyArrowPatch((tx[-2],ty[-2]),(tx[-1],ty[-1]),arrowstyle='-|>',mutation_scale=10.2,lw=.7,color=col,shrinkA=0,shrinkB=0,zorder=3))
+        ax.plot(tx,ty,color=col,linestyle=line,lw=1.03,alpha=.87)
+        ax.scatter(tx,ty,s=18,marker=marker,fc=col,ec='#4a5059',lw=.4,zorder=2)
+        ax.add_patch(FancyArrowPatch((tx[-2],ty[-2]),(tx[-1],ty[-1]),arrowstyle='-|>',mutation_scale=9,lw=.7,color=col,shrinkA=2,shrinkB=2,zorder=3))
         l.extend((lab,rep+1,t+1,tx[t],ty[t]) for t in range(8))
 ax.set(xlim=(8,71),ylim=(30,103),xlabel='Activation score',ylabel='Burden score')
-f.legend(handles=[Line2D([0],[0],marker='>',color=c,lw=1.03,label=f'Class {g}',ms=5) for g,c in zip('ABCD',[pink,purple,teal,orange])],loc='upper center',bbox_to_anchor=(.5,.876),ncol=4,frameon=False,fontsize=7.0,columnspacing=.85,handletextpad=.32)
+f.legend(handles=[Line2D([0],[0],marker=m,color=c,linestyle=line,lw=1.03,label=f'Class {g}',ms=4,markeredgecolor='#4a5059') for g,c,m,line,*_ in trajectory_styles],loc='upper center',bbox_to_anchor=(.5,.876),ncol=4,frameon=False,fontsize=7.0,columnspacing=.85,handletextpad=.32)
 csvdump(name,['class','replicate','step','activation_score','burden_score'],l)
 save(f,name)

@@ -11,11 +11,14 @@
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/generate_chart_examples.py
-python scripts/draw_grouped_bars.py
-python scripts/line_text_audit.py path/to/figure.svg overlap.png
+python scripts/generate_chart_examples.py --output-dir build/examples
+python scripts/draw_grouped_bars.py --output-dir build/examples
+python scripts/line_text_audit.py build/examples/C02-Ternary-Scatter.svg build/overlap.png
+python -m unittest discover -s tests -v
 ```
 
-绘图脚本在脚本所在目录输出示例图和数值表。线字脚本另需命令行可用的 Inkscape。输出只是诊断，不替代目测、灰度校样或投稿期刊要求。
+绘图脚本输出 SVG、PDF、PNG 和 CSV。省略 `--output-dir` 时仍写到脚本目录。合成样图的 PDF 页面宽度为 106.68 mm（分组柱图为 100 mm），不等同于目标期刊栏宽。相同依赖和字体环境下，固定样例可以反复生成用于对照。
+
+线字脚本另需命令行可用的 Inkscape。它分别渲染可编辑 SVG 字形和可见描边，红色提示接触位置。它不识别转曲字、栅格文字或通过 `<use>` 复用的节点；任一掩膜为空时结果不确定。零接触不代表无压字，更不替代真实栏宽下的灰度校样和 PDF 目测。
 
 MIT。仓库只发布原创指南、代码和合成示例；不含第三方论文图片、私人附件、私人链接或研究原始数据。
