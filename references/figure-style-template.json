@@ -1,0 +1,45 @@
+{
+  "reference_sources": [],
+  "canvas": {
+    "width_mm": null,
+    "aspect_ratio": null,
+    "margin_ratios": null
+  },
+  "layout": {
+    "panel_grid": null,
+    "gutters_mm": null,
+    "visual_hierarchy": []
+  },
+  "typography": {
+    "family": null,
+    "point_sizes": {
+      "axis": null,
+      "legend": null,
+      "panel_label": null
+    },
+    "weights": {}
+  },
+  "strokes": {
+    "axis_pt": null,
+    "series_pt": null,
+    "line_styles": {},
+    "markers": {}
+  },
+  "palette": {
+    "semantic_colors": {},
+    "scale_type": null
+  },
+  "axes": {
+    "tick_direction": null,
+    "tick_density": null,
+    "spines": null,
+    "grid": null
+  },
+  "annotations": {
+    "legend_position": null,
+    "legend_frame": null,
+    "panel_label_position": null,
+    "inset_policy": null
+  },
+  "deviations": []
+}
