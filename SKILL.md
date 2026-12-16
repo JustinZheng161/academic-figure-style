@@ -29,6 +29,8 @@ description: "面向学术论文写作、修订、自制图表、数据和参考
 | 当前手稿、历史轮次、单日志、研究材料及独立投稿史 | [学术项目管理](references/project-management.md) |
 | 冷读、独立模拟审稿、同方向对照、评分和放行 | [独立审稿](references/review.md) |
 | 模拟编辑初筛、学术价值与期刊分层对标 | [编辑初筛与对标](references/editorial-screen.md) |
+| 学术全周期决策：选题、文献、设计、返修、拒稿、材料和录用反馈 | [学术全周期](references/research-lifecycle.md) |
+| 按硬条件、近期同类论文、时效、成本和风险独立排序期刊 | [期刊选择](references/journal-selection.md) |
 | 全稿质量验收、不同稿型的证据、八维百分制 | [论文质量验收](references/quality.md) |
 
 只做用户指定的环节。若要求从修订做到交付，按这一顺序衔接：
