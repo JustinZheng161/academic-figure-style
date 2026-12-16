@@ -1,4 +1,4 @@
 interface:
   display_name: "学术论文"
-  short_description: "论文写作、科研绘图、证据核验、排版和模拟审稿"
-  default_prompt: "使用 $academic-paper-workflow 从读者视角处理这篇学术论文，只做我指定的环节。"
+  short_description: "从选题设计、核验证据与写作绘图，到独立审稿、选刊返修和归档"
+  default_prompt: "使用 $academic-paper-workflow 处理我指定的学术环节；先核读者理解、证据和任务边界，不自动投稿。"

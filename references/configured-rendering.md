@@ -9,7 +9,7 @@ python scripts/render_reference_comparison.py --output build/comparison.png
 python -m unittest discover -s tests -v
 ```
 
-最后一条渲染对照需要 Inkscape；两个绘图脚本本身不需要。无 `--style` 时保留已有示例默认。两脚本共享解析和字体解析逻辑。外部论文的图件并不会被自动分析；作者或审阅者必须实际看参考图并填写本项目配置。
+生成并排图的 `render_reference_comparison.py` 需要 Inkscape；两个绘图脚本本身不需要。无 `--style` 时保留已有示例默认。两脚本共享解析和字体解析逻辑。外部论文的图件并不会被自动分析；作者或审阅者必须实际看参考图并填写本项目配置。
 
 | 键 | 实际作用 |
 |---|---|
@@ -22,6 +22,6 @@ python -m unittest discover -s tests -v
 | `layout.axes_bounds`、`layout.legend_y` | 分组柱图绘图区 `[左, 下, 宽, 高]` 与图例锚点，按画布比例 |
 | `axes.category_label_rotation`、`axes.category_label_wrap` | 分组柱图标签角度与换行字符数 |
 
-空值表示沿用默认；错拼字段、无效颜色、失配尺寸和不存在的字体会在绘图前报错。source、备注和模板中的部分布局轴框规格由人工决定，不宣称自动继承；两个 `*-style-receipt.json` 文件列出有效设置、配置 SHA-256 和未消费的具体项目。示例负责证明接到配置后的真实效果，不能替代按不同论文的数据、版面和真实例图编写绘图代码。
+空值表示沿用默认；错拼字段、无效颜色、失配尺寸和不存在的字体会在绘图前报错。参考来源、偏离记录和模板中的部分布局参数由人工决定，不宣称自动继承；两个 `*-style-receipt.json` 文件列出有效设置、配置 SHA-256 和未消费的具体项目。示例负责证明接到配置后的真实效果，不能替代按不同论文的数据、版面和真实例图编写绘图代码。
 
 [原创参考图→配置→并排验收](../examples/reference-style/visual-review.md) 与 [成图回归](../tests/test_configured_style.py) 不上传用户资产。测试检查 SVG 的实际字体、颜色和笔画，检查 PDF 的宽高和字体记录，检查 PNG 颜色像素，并比对配置变更前后 CSV 不变；自动检查不判定学术构图是否达标。
