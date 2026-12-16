@@ -14,6 +14,7 @@
 | 科研绘图 | [按证据设计图版](references/figures.md) |
 | 数据与文献 | [逐条核验来源与结论](references/evidence.md) |
 | 手稿排版 | [Word、PDF 与投稿版本分离](references/format.md) |
+| 项目管理 | [一个日志、一个当前入口和独立投稿史](references/project-management.md) |
 | 独立模拟审稿 | [先冷读，再评分](references/review.md) |
 
 [论文质量验收与八维评分](references/quality.md) 按稿型核对问题、方法、证据和结论。模拟评分不是期刊外审，不能代替数据、文献复核或实际录用判断。
