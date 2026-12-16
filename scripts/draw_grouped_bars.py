@@ -1,13 +1,19 @@
 import argparse
 from pathlib import Path
 import numpy as np,csv
+import textwrap
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
+from figure_style import from_cli
 parser = argparse.ArgumentParser(description="Render the grouped bars and synthetic observations")
 parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent)
-root = parser.parse_args().output_dir
+parser.add_argument("--style",type=Path,help="project figure-style.json")
+args=parser.parse_args()
+style=from_cli(parser,args.style,width=100,aspect=100/79,body=8.1,axis=.7)
+style.apply("grouped-bars-v1",tick_length=3)
+root=args.output_dir
 root.mkdir(parents=True, exist_ok=True)
 rng=np.random.default_rng(506)
 labels=['Baseline','Variant A','Variant B','Variant A+B','Variant C']
@@ -20,20 +26,27 @@ with (root/'Grouped-Bars-Synthetic.csv').open('w',newline='') as f:
  w=csv.writer(f);w.writerow(['variant','probe','replicate','normalized_response'])
  for (i,j,k),v in np.ndenumerate(obs):w.writerow([labels[i],groups[j],k+1,f'{v:.8f}'])
 mean=obs.mean(axis=2);sd=obs.std(axis=2,ddof=1)
-colors=['#AC3538','#E99748','#818498','#39498D']
-plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.1,'axes.linewidth':.7,'pdf.fonttype':42,'svg.fonttype':'none','svg.hashsalt':'grouped-bars-v1','axes.spines.top':False,'axes.spines.right':False,'xtick.major.size':3.0,'ytick.major.size':3.0})
-fig=plt.figure(figsize=(100/25.4,79/25.4))
-ax=fig.add_axes([.17,.245,.78,.59])
+colors=[style.colors[f"probe_{i}"] for i in range(1,5)]
+ink=style.colors["ink"] if args.style else "#28313A"
+muted=style.colors["muted"] if args.style else "#46525D"
+fig=plt.figure(figsize=style.figsize)
+ax=fig.add_axes(style.axes_bounds or [.17,.245,.78,.59])
 xx=np.arange(len(labels)); offs=np.array([-.258,-.086,.086,.258])
 for j,c in enumerate(colors):
- ax.bar(xx+offs[j],mean[:,j],yerr=sd[:,j],color=c,width=.153,edgecolor='#28313A',linewidth=.38,error_kw={'elinewidth':.62,'capthick':.6,'capsize':1.35},zorder=3)
+ ax.bar(xx+offs[j],mean[:,j],yerr=sd[:,j],color=c,width=.153,edgecolor=ink,linewidth=style.line(.38),error_kw={'elinewidth':.62,'capthick':.6,'capsize':1.35},zorder=3)
 ax.set_xlim(-.47,len(labels)-.53);ax.set_ylim(0,1.55);ax.set_yticks([0,.5,1,1.5]);ax.set_ylabel('Normalized response')
-ax.set_xticks(xx,labels,rotation=24,ha='right',rotation_mode='anchor',fontsize=7)
+rotation=24 if style.category_rotation is None else style.category_rotation
+shown=[textwrap.fill(label,style.category_wrap,break_long_words=False) for label in labels] if style.category_wrap else labels
+ax.set_xticks(xx,shown,rotation=rotation,ha='center' if rotation == 0 else 'right',
+              rotation_mode='anchor',fontsize=style.size('axis',7))
 ax.axhline(1,lw=.6,ls=(0,(3,3)),color='#9CA2A6',zorder=0)
-ax.legend(handles=[Patch(facecolor=c,edgecolor='#28313A',label=n,linewidth=.35) for c,n in zip(colors,groups)],loc='lower center',bbox_to_anchor=(.5,1.04),frameon=False,ncol=4,handlelength=1.,columnspacing=.75,fontsize=6.7)
-fig.text(.033,.044,'Style study • synthetic observations • mean ± SD, n = 6',fontsize=6.9,color='#46525D')
+anchor={"bbox_to_anchor":(.5,1.04)} if style.legend_y is None else {
+    "bbox_to_anchor":(.55,style.legend_y),"bbox_transform":fig.transFigure}
+ax.legend(handles=[Patch(facecolor=c,edgecolor=ink,label=n,linewidth=style.line(.35)) for c,n in zip(colors,groups)],loc='lower center',**anchor,frameon=False,ncol=4,handlelength=1.,columnspacing=.75,fontsize=style.size('legend',6.7))
+fig.text(.033,.044,'Style study • synthetic observations • mean ± SD, n = 6',fontsize=style.size('note',6.9),color=muted)
 for ext in ('svg','pdf','png'):
  metadata = {'Date': None} if ext == 'svg' else (
      {'CreationDate': None, 'ModDate': None} if ext == 'pdf' else None)
  fig.savefig(root/f'Grouped-Bars-Ref14.{ext}', dpi=225, metadata=metadata)
 plt.close(fig)
+style.receipt(root,"grouped-bars",{"ink","muted","probe_1","probe_2","probe_3","probe_4","legend","note"})

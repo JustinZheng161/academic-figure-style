@@ -19,6 +19,12 @@
 
 [论文质量验收与八维评分](references/quality.md) 按稿型核对问题、方法、证据和结论。模拟评分不是期刊外审，不能代替数据、文献复核或实际录用判断。
 
+## 参考图 → 配置 → 成图
+
+[例图继承与独立视觉验收](references/figure-style-inheritance.md) · [配置字段与边界](references/configured-rendering.md) · [并排实图与复核记录](examples/reference-style/visual-review.md)
+
+两套示例脚本都支持 `--style`，不是只保存配置模板。仓库示例只使用原创参考图与合成数据，不含用户原图。
+
 ## 复现绘图示例（可选）
 
 详见[绘图进阶指南](references/figure-style-advanced.md)与[图形选型](references/chart-recipes.md)。
@@ -26,7 +32,8 @@
 ```bash
 python -m pip install -r requirements.txt
 python scripts/generate_chart_examples.py --output-dir build/examples
-python scripts/draw_grouped_bars.py --output-dir build/examples
+python scripts/draw_grouped_bars.py --style examples/reference-style/figure-style.json --output-dir build/examples
+python scripts/render_reference_comparison.py --output build/comparison.png
 python scripts/line_text_audit.py build/examples/C02-Ternary-Scatter.svg build/overlap.png
 python -m unittest discover -s tests -v
 ```

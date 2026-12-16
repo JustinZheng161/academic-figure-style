@@ -1,0 +1,48 @@
+{
+  "reference_sources": [
+    "reference.svg (original synthetic line-and-fill reference)"
+  ],
+  "canvas": {
+    "width_mm": 110,
+    "aspect_ratio": 1.3333333333333333
+  },
+  "typography": {
+    "family": "DejaVu Serif",
+    "point_sizes": {
+      "axis": 8,
+      "legend": 6.8,
+      "note": 7
+    }
+  },
+  "strokes": {
+    "axis_pt": 1.2,
+    "series_pt": 0.68
+  },
+  "palette": {
+    "semantic_colors": {
+      "ink": "#263238",
+      "probe_1": "#247478",
+      "probe_2": "#b66531",
+      "probe_3": "#6c629c",
+      "probe_4": "#557041",
+      "muted": "#263238"
+    }
+  },
+  "axes": {
+    "tick_direction": "in",
+    "category_label_rotation": 0,
+    "category_label_wrap": 8
+  },
+  "deviations": [
+    "Compare five variants instead of three, preserve the values, and include genuine sample SD from the synthetic replicates."
+  ],
+  "layout": {
+    "axes_bounds": [
+      0.165,
+      0.245,
+      0.772,
+      0.47
+    ],
+    "legend_y": 0.815
+  }
+}

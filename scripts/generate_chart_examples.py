@@ -12,29 +12,28 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon, FancyArrowPatch
 from scipy.stats import gaussian_kde
+from figure_style import from_cli
 rng=np.random.default_rng(1422)
 parser = argparse.ArgumentParser(description="Render eight synthetic academic chart examples")
 parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent)
-root = parser.parse_args().output_dir
-root.mkdir(parents=True, exist_ok=True)
-ink='#24272a'; muted='#6c7479'
-teal='#77c7b0'; pink='#df8abe'; purple='#9aa8d0'; orange='#f59e79'
-plt.rcParams.update({'font.family':'DejaVu Sans','font.size':8.2,'axes.labelcolor':ink,'axes.edgecolor':ink,
- 'xtick.color':ink,'ytick.color':ink,'text.color':ink,'axes.spines.top':False,'axes.spines.right':False,
- 'axes.linewidth':.8,'pdf.fonttype':42,'svg.fonttype':'none','svg.hashsalt':'chart-examples-v1','savefig.facecolor':'white'})
-div=LinearSegmentedColormap.from_list('side',['#3887ad','#a5cede','#f8f9f6','#f5b495','#c95742'])
-bdiv=LinearSegmentedColormap.from_list('dot',['#225894','#529bc0','#f7faf8','#ec967c','#8e1430'])
-mag=LinearSegmentedColormap.from_list('bins',['#fffdfb','#f6d1cc','#e97aa6','#a11278'])
-kmap=LinearSegmentedColormap.from_list('density',['#fbfcfe','#daeaf3','#93b5cc','#717fb2','#82378d'])
+parser.add_argument("--style",type=Path,help="project figure-style.json")
+args=parser.parse_args()
+style=from_cli(parser,args.style,width=106.68,aspect=4.2/4.0,body=8.2,axis=.8)
+style.apply("chart-examples-v1")
+root=args.output_dir
+root.mkdir(parents=True,exist_ok=True)
+ink,muted=(style.colors[k] for k in ("ink","muted"))
+teal,pink,purple,orange=(style.colors[k] for k in ("class_a","class_b","class_c","class_d"))
+div,bdiv,mag,kmap=(LinearSegmentedColormap.from_list(k,style.ramps[k]) for k in ("signed","effect","count","density"))
 def canvas(title, area=(.20,.19,.74,.53), note='Synthetic example'):
-    f=plt.figure(figsize=(4.2,4.0)); f.text(.5,.947,title,ha='center',va='top',weight='bold',fontsize=11)
+    f=plt.figure(figsize=style.figsize); f.text(.5,.947,title,ha='center',va='top',weight='bold',fontsize=style.size("title",11))
     ax=f.add_axes(area)
-    f.text(.5,.025,note,ha='center',color=muted,fontsize=7.0)
+    f.text(.5,.025,note,ha='center',color=muted,fontsize=style.size("note",7.0))
     return f,ax
 def bar(f,cmap,norm,ticks,lab,location=(.25,.80,.50,.035),formatter=None):
     cax=f.add_axes(location)
     cb=f.colorbar(ScalarMappable(norm=norm,cmap=cmap),cax=cax,orientation='horizontal',ticks=ticks)
-    cb.outline.set_visible(False); cax.tick_params(labelsize=7,length=2,pad=2)
+    cb.outline.set_visible(False); cax.tick_params(labelsize=style.size("axis",7),length=2,pad=2)
     if cb.solids is not None: cb.solids.set_rasterized(False)
     if formatter: cax.set_xticklabels(formatter)
     f.text(location[0]-.018,location[1]+location[3]/2,lab,ha='right',va='center',weight='bold',fontsize=7.7)
@@ -75,10 +74,10 @@ for g,alpha,co,marker in [('Class A',[2.5,4.2,2.2],teal,'o'),
                           ('Class C',[2.0,2.5,4.3],purple,'^')]:
     p=rng.dirichlet(alpha,13);l.extend((g,*v) for v in p)
     ax.scatter(*proj(p).T,c=co,s=29,marker=marker,label=g,ec='#475156',lw=.45,alpha=.94,zorder=3)
-for x,y,t in [(.5,.915,'Component 1'),(.04,-.062,'Component 2'),(.96,-.062,'Component 3')]:ax.text(x,y,t,ha='center',fontsize=8.4,weight='bold')
+for x,y,t in [(.5,.915,'Component 1'),(.04,-.062,'Component 2'),(.96,-.062,'Component 3')]:ax.text(x,y,t,ha='center',fontsize=style.size("panel_label",8.4),weight='bold')
 ax.text(.5,-.133,'Within each point, proportions sum to 1',ha='center',color=muted,fontsize=7.1)
 ax.set(xlim=(-.13,1.13),ylim=(-.16,.96));ax.set_aspect('equal');ax.axis('off')
-ax.legend(loc='upper center',bbox_to_anchor=(.5,1.14),ncol=3,frameon=False,columnspacing=1.15,handletextpad=.25,fontsize=7.2)
+ax.legend(loc='upper center',bbox_to_anchor=(.5,1.14),ncol=3,frameon=False,columnspacing=1.15,handletextpad=.25,fontsize=style.size("legend",7.2))
 csvdump(name,['class','component_1_fraction','component_2_fraction','component_3_fraction'],l)
 save(f,name)
 # 3. Correlation matrix, actual Pearson statistics from supplied numeric CSV.
@@ -117,10 +116,10 @@ name='C05-Signed-Category-Bars'; f,ax=canvas('Signed changes by marker',area=(.1
 labels=[f'M0{i}' for i in range(1,9)]; vals=np.array([1.68,1.39,1.19,-.71,-.58,.87,1.29,.94])
 klass=['Signal','Effector','Response','Matrix','Stress','Cycle','Control','Control']
 pal=dict(zip(['Signal','Effector','Response','Matrix','Stress','Cycle','Control'],[pink,orange,purple,teal,'#abb1b4','#b5d871','#ebca96']))
-ax.bar(range(8),vals,color=[pal[k] for k in klass],width=.74,edgecolor=ink,linewidth=.7)
+ax.bar(range(8),vals,color=[pal[k] for k in klass],width=.74,edgecolor=ink,linewidth=style.line(.7))
 ax.axhline(0,color=ink,lw=.9);ax.set_ylim(-1.18,2.06);ax.set_xticks(range(8),labels,rotation=45,ha='right');ax.set_ylabel('log2 fold change')
 for i,v in enumerate(vals): ax.text(i,v+(.07 if v>0 else -.075),f'{v:+.2f}',ha='center',va=('bottom' if v>0 else 'top'),fontsize=6.4,weight='bold')
-f.legend(handles=[Patch(fc=col,ec=ink,lw=.55,label=k) for k,col in pal.items()],loc='upper center',bbox_to_anchor=(.5,.868),ncol=4,frameon=False,fontsize=6.55,handlelength=1.13,columnspacing=.75)
+f.legend(handles=[Patch(fc=col,ec=ink,lw=.55,label=k) for k,col in pal.items()],loc='upper center',bbox_to_anchor=(.5,.868),ncol=4,frameon=False,fontsize=style.size("legend",6.55),handlelength=1.13,columnspacing=.75)
 csvdump(name,['marker','category','log2_fold_change'],zip(labels,klass,vals))
 save(f,name)
 # 6–7 share one synthetic point sample so binning and smoothing can be compared.
@@ -159,11 +158,12 @@ for lab,col,marker,line,nstart,span,decay in trajectory_styles:
     for rep in range(2):
         tx=nstart+np.linspace(0,span+rep*2,8)+rng.normal(0,1.1,8)
         ty=107-decay*tx+(rep-.6)*3.2+rng.normal(0,2.4,8)
-        ax.plot(tx,ty,color=col,linestyle=line,lw=1.03,alpha=.87)
+        ax.plot(tx,ty,color=col,linestyle=line,lw=style.line(1.03),alpha=.87)
         ax.scatter(tx,ty,s=18,marker=marker,fc=col,ec='#4a5059',lw=.4,zorder=2)
         ax.add_patch(FancyArrowPatch((tx[-2],ty[-2]),(tx[-1],ty[-1]),arrowstyle='-|>',mutation_scale=9,lw=.7,color=col,shrinkA=2,shrinkB=2,zorder=3))
         l.extend((lab,rep+1,t+1,tx[t],ty[t]) for t in range(8))
 ax.set(xlim=(8,71),ylim=(30,103),xlabel='Activation score',ylabel='Burden score')
-f.legend(handles=[Line2D([0],[0],marker=m,color=c,linestyle=line,lw=1.03,label=f'Class {g}',ms=4,markeredgecolor='#4a5059') for g,c,m,line,*_ in trajectory_styles],loc='upper center',bbox_to_anchor=(.5,.876),ncol=4,frameon=False,fontsize=7.0,columnspacing=.85,handletextpad=.32)
+f.legend(handles=[Line2D([0],[0],marker=m,color=c,linestyle=line,lw=style.line(1.03),label=f'Class {g}',ms=4,markeredgecolor='#4a5059') for g,c,m,line,*_ in trajectory_styles],loc='upper center',bbox_to_anchor=(.5,.876),ncol=4,frameon=False,fontsize=style.size("legend",7.0),columnspacing=.85,handletextpad=.32)
 csvdump(name,['class','replicate','step','activation_score','burden_score'],l)
 save(f,name)
+style.receipt(root,"chart-examples",{"ink","muted","class_a","class_b","class_c","class_d","signed","effect","count","density","legend","title","note","panel_label"})
