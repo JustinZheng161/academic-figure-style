@@ -19,8 +19,14 @@ description: "面向学术研究全周期：选题与设计、证据核验、写
 
 ## 按任务选择模块
 
+设有明确阶段验收的任务，按[阶段总控](references/stage-control.md)定位最早必要失败环节；只在授权的工作副本回退、记录证据与再次通过条件。内部程序检查、专家交回和正式放行是不同决定。
+
 | 任务 | 先读 |
 |---|---|
+| 阶段验收、定点回退、专家交接与分歧复核 | [阶段总控](references/stage-control.md) |
+| 纯数学、工程技术、人工智能、自然、社会、人文或综述 | [七类研究路线](references/paper-routes.md) |
+| 逐篇精读、提取知识或规划数据与代码共享 | [精读与共享](references/literature-and-sharing.md) |
+| 统计设计、报告及文件哈希与 CSV 复算 | [统计分析](references/statistical-analysis.md) · [机器预检](references/quality-automation.md) |
 | 改标题、摘要、引言、正文、结论或消除叙述断点 | [写作与语言](references/writing.md) |
 | 重画机制图、结果图、核对图注或嵌入矢量图 | [科研绘图](references/figures.md) |
 | 从用户例图拆参数、建立配置、并排视觉验收 | [例图强制继承](references/figure-style-inheritance.md) |
